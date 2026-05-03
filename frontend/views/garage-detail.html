@@ -1,0 +1,182 @@
+﻿
+<div class="as-spinner" ng-show="loading">
+    <div class="spinner-border" role="status"></div>
+</div>
+
+<div ng-show="!loading && garage">
+    <a href="#!/garages" style="color: var(--as-steel); font-size: 0.9rem">
+        <i class="bi bi-arrow-left me-1"></i> Back to Garages
+    </a>
+
+    <div class="row mt-3 g-4">
+        <div class="col-lg-8">
+            <div class="as-card">
+                <div class="garage-icon-banner" style="height: 180px">
+                    <i class="bi bi-building-gear" style="font-size: 4.5rem"></i>
+                    <span class="position-absolute top-0 end-0 m-3">
+                        <span class="status-badge" ng-class="garage.active ? 'status-completed' : 'status-pending'">
+                            {{garage.active ? 'Active' : 'Inactive'}}
+                        </span>
+                    </span>
+                </div>
+                <div class="p-4">
+                    <h2 style="font-family: var(--font-heading); color: var(--as-white); font-size: 2rem; margin-bottom: 0.5rem">
+                        {{garage.garageName}}
+                    </h2>
+
+                    <div class="d-flex flex-wrap gap-3 mb-3" style="color: var(--as-steel)">
+                        <span>
+                            <i class="bi bi-geo-alt-fill me-1" style="color: var(--as-orange)"></i>{{garage.garageAddress || '-'}}
+                        </span>
+                        <span>
+                            <i class="bi bi-person-badge me-1" style="color: var(--as-orange)"></i>{{garage.mechanicName || '-'}}
+                        </span>
+                        <span class="garage-spec-badge">{{(garage.specializations || 'GENERAL').replace('_',' ')}}</span>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: var(--as-dark-3); border-radius: var(--as-radius)">
+                                <div style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--as-white)">
+                                    {{garage.services ? garage.services.length : 0}}
+                                </div>
+                                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Services</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: var(--as-dark-3); border-radius: var(--as-radius)">
+                                <div style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--as-white)">
+                                    {{garage.active ? 'Yes' : 'No'}}
+                                </div>
+                                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Active</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: var(--as-dark-3); border-radius: var(--as-radius)">
+                                <div style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--as-orange)">
+                                    <i class="bi bi-star-fill" style="font-size: 1rem"></i> 4.5
+                                </div>
+                                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Rating</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5 style="color: var(--as-white); margin-bottom: 0.9rem">
+                            <i class="bi bi-tools me-2" style="color: var(--as-orange)"></i>Available Services
+                        </h5>
+
+                        <div ng-show="!garage.services || garage.services.length === 0"
+                             style="color: var(--as-steel); background: var(--as-dark-3); border-radius: var(--as-radius); padding: 12px 14px;">
+                            No services listed for this garage yet.
+                        </div>
+
+                        <div ng-repeat="svc in garage.services" class="service-item">
+                            <div style="flex: 1">
+                                <div style="font-weight: 600; color: var(--as-white)">{{svc.serviceName || svc.name}}</div>
+                                <div style="font-size: 0.82rem; color: var(--as-steel)">{{svc.description || 'No description'}}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="service-price">Rs {{svc.basePrice | number:0}}</div>
+                                <small style="color: var(--as-steel)">
+                                    <i class="bi bi-clock me-1"></i>{{svc.estimatedDurationHours || '-'}}h
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" ng-show="isLoggedIn() && isCustomer()">
+            <div class="as-card" style="position: sticky; top: 80px">
+                <div class="as-card-header">
+                    <i class="bi bi-calendar-plus me-2" style="color: var(--as-orange)"></i>Book a Service
+                </div>
+                <div class="p-4">
+                    <div ng-show="bookingSuccess" class="text-center py-3">
+                        <i class="bi bi-check-circle-fill d-block mb-3" style="font-size: 3rem; color: var(--as-success)"></i>
+                        <h5 style="color: var(--as-white)">Booking Created!</h5>
+                        <p style="color: var(--as-steel); font-size: 0.9rem">
+                            Check <a href="#!/bookings/my">My Bookings</a> for status updates.
+                        </p>
+                        <button class="btn btn-as-outline mt-2" ng-click="bookingSuccess=false; bookingForm={serviceOfferingId:null,scheduledDate:'',scheduledTime:'',problemDescription:''}">
+                            Book Another
+                        </button>
+                    </div>
+
+                    <div ng-show="!bookingSuccess">
+                        <div class="mb-3">
+                            <label class="form-label">Select Service</label>
+                            <select class="form-select" ng-model="bookingForm.serviceOfferingId">
+                                <option value="">- Choose a service -</option>
+                                <option ng-repeat="svc in garage.services" value="{{svc.id}}">
+                                    {{svc.serviceName}} - Rs {{svc.basePrice | number:0}} ({{svc.estimatedDurationHours}}h)
+                                </option>
+                            </select>
+                            <div ng-show="!garage.services || garage.services.length === 0"
+                                 class="mt-1" style="color: var(--as-steel); font-size: 0.82rem">
+                                <i class="bi bi-info-circle me-1"></i>No services listed for this garage yet.
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Date <span style="color:var(--as-orange)">*</span></label>
+                                <input type="date" class="form-control" ng-model="bookingForm.scheduledDate" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Time <span style="color:var(--as-orange)">*</span></label>
+                                <input type="time" class="form-control" ng-model="bookingForm.scheduledTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Problem Description (optional)</label>
+                            <textarea class="form-control" ng-model="bookingForm.problemDescription"
+                                      rows="3" placeholder="Describe your issue or any special requests..."></textarea>
+                        </div>
+
+                        <div class="alert as-alert alert-danger" ng-show="bookingError">
+                            <i class="bi bi-exclamation-triangle me-1"></i>{{bookingError}}
+                        </div>
+
+                        <button class="btn btn-as-primary w-100 py-2"
+                                ng-click="createBooking()"
+                                ng-disabled="bookingLoading || !bookingForm.serviceOfferingId || !bookingForm.scheduledDate || !bookingForm.scheduledTime">
+                            <span ng-show="!bookingLoading">
+                                <i class="bi bi-calendar-check me-1"></i> Confirm Booking
+                            </span>
+                            <span ng-show="bookingLoading">
+                                <span class="spinner-border spinner-border-sm me-1"></span> Processing...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" ng-show="!isLoggedIn()">
+            <div class="as-card text-center p-4">
+                <i class="bi bi-lock-fill d-block mb-3" style="font-size: 2.5rem; color: var(--as-orange)"></i>
+                <h5 style="color: var(--as-white)">Login to Book</h5>
+                <p style="color: var(--as-steel)">Create an account or sign in to book services at this garage.</p>
+                <a href="#!/login" class="btn btn-as-primary w-100 mb-2">Sign In</a>
+                <a href="#!/register" class="btn btn-as-outline w-100">Register</a>
+            </div>
+        </div>
+
+        <div class="col-lg-4" ng-show="isLoggedIn() && (isSupplier() || isAdmin())">
+            <div class="as-card text-center p-4">
+                <i class="bi bi-building-gear d-block mb-3" style="font-size: 2.5rem; color: var(--as-orange)"></i>
+                <h6 style="color: var(--as-white)">Viewing as {{isAdmin() ? 'Admin' : 'Mechanic'}}</h6>
+                <p style="color: var(--as-steel); font-size: 0.9rem">Only customers can make bookings.</p>
+                <a href="#!/garage/my" class="btn btn-as-outline w-100" ng-show="isSupplier()">
+                    <i class="bi bi-building-gear me-1"></i> My Garage
+                </a>
+                <a href="#!/admin/garages" class="btn btn-as-outline w-100" ng-show="isAdmin()">
+                    <i class="bi bi-building me-1"></i> Manage Garages
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

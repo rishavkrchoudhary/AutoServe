@@ -1,0 +1,63 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-building me-2" style="color: var(--as-orange)"></i>Garage Management</h2>
+    <p>All garages on the platform</p>
+</div>
+
+<div class="as-spinner" ng-show="loading"><div class="spinner-border" role="status"></div></div>
+
+<div class="as-empty" ng-show="!loading && garages.length === 0">
+    <i class="bi bi-building-x"></i>
+    <h5 style="color: var(--as-steel)">No garages found</h5>
+    
+</div>
+
+<div class="as-card" ng-show="!loading && garages.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-building-check me-2" style="color: var(--as-orange)"></i>All Garages</span>
+        <span class="badge" style="background: rgba(249,115,22,0.2); color: var(--as-orange)">{{garages.length}}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Garage Name</th>
+                    <th>Location</th>
+                    <th>Specialization</th>
+                    <th>Mechanic</th>
+                    <th>Services</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="g in garages">
+                    <td style="color: var(--as-steel)">#{{g.id}}</td>
+                    <td style="font-weight: 600; color: var(--as-white)">{{g.garageName}}</td>
+                    <td style="color: var(--as-light)">{{g.garageAddress}}</td>
+                    <td><span class="garage-spec-badge">{{(g.specializations || 'GENERAL')}}</span></td>
+                    <td style="color: var(--as-steel)">{{g.mechanicName || '-'}} </td>
+                    <td style="color: var(--as-info)">{{g.services ? g.services.length : 0}}</td>
+                    <td>
+                        <span class="status-badge" ng-class="g.active ? 'status-completed' : 'status-pending'">
+                            {{g.active ? 'Active' : 'Inactive'}}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-as-success me-1"
+                                ng-show="!g.active"
+                                ng-click="activateGarage(g)">
+                            <i class="bi bi-check-circle me-1"></i> Activate
+                        </button>
+                        <button class="btn btn-sm btn-as-danger"
+                                ng-show="g.active"
+                                ng-click="deactivateGarage(g)">
+                            <i class="bi bi-x-circle me-1"></i> Deactivate
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+

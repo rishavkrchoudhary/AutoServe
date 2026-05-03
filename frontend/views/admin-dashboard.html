@@ -1,0 +1,96 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-speedometer2 me-2" style="color: var(--as-orange)"></i>Admin Dashboard</h2>
+    <p>AutoServe platform overview</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-info)"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-number">{{stats.customers || 0}}</div>
+            <div class="stat-label">Customers</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-success)"><i class="bi bi-person-gear"></i></div>
+            <div class="stat-number">{{stats.mechanics || 0}}</div>
+            <div class="stat-label">Mechanics</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-orange)"><i class="bi bi-building"></i></div>
+            <div class="stat-number">{{stats.garages || 0}}</div>
+            <div class="stat-label">Garages</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #a78bfa"><i class="bi bi-calendar-check"></i></div>
+            <div class="stat-number">{{stats.bookings || 0}}</div>
+            <div class="stat-label">Bookings</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3" ng-repeat="link in [
+        {label: 'Customers', icon: 'bi-people-fill', href: '#!/admin/customers', color: 'var(--as-info)'},
+        {label: 'Mechanics', icon: 'bi-person-gear', href: '#!/admin/mechanics', color: 'var(--as-success)'},
+        {label: 'Garages',   icon: 'bi-building',   href: '#!/admin/garages',   color: 'var(--as-orange)'},
+        {label: 'Bookings',  icon: 'bi-calendar-check', href: '#!/admin/bookings', color: '#a78bfa'}
+    ]">
+        <a ng-href="{{link.href}}" class="as-card d-block p-3 text-center text-decoration-none"
+           style="border-left: 3px solid {{link.color}}">
+            <i class="bi {{link.icon}} d-block mb-1" style="font-size: 1.5rem; color: {{link.color}}"></i>
+            <span style="color: var(--as-light); font-weight: 600; font-size: 0.9rem">{{link.label}}</span>
+        </a>
+    </div>
+</div>
+
+<div class="as-card" ng-show="bookings && bookings.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-clock-history me-2" style="color: var(--as-orange)"></i>Recent Bookings</span>
+        <a href="#!/admin/bookings" style="color: var(--as-orange); font-size: 0.85rem">View all -></a>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                
+                    <th>#ID</th>
+                    <th>Customer</th>
+                    <th>Garage</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="b in bookings">
+                    <td><span style="color: var(--as-orange); font-weight: 600">#{{b.id}}</span></td>
+                    <td style="color: var(--as-light)">{{b.customerName || '-'}}</td>
+                    <td style="color: var(--as-light)">{{b.garageName || '-'}}</td>
+                    <td style="color: var(--as-steel); font-size: 0.85rem">{{b.serviceName || '-'}}</td>
+                    <td>
+                        <span class="status-badge"
+                              ng-class="{
+                                'status-pending':    b.status === 'PENDING',
+                                'status-confirmed':  b.status === 'CONFIRMED',
+                                'status-inprogress': b.status === 'IN_PROGRESS',
+                                'status-completed':  b.status === 'COMPLETED',
+                                'status-cancelled':  b.status === 'CANCELLED'
+                              }">{{b.status}}</span>
+                    </td>
+                    <td style="color: var(--as-white)">{{(b.finalAmount || b.estimatedAmount) ? 'Rs ' + ((b.finalAmount || b.estimatedAmount) | number:0) : '-'}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="as-spinner" ng-show="loading">
+    <div class="spinner-border" role="status"></div>
+</div>
+

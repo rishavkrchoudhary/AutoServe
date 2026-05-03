@@ -1,0 +1,198 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-calendar-check me-2" style="color: var(--as-orange)"></i>My Bookings</h2>
+    <p>Track your vehicle service bookings</p>
+</div>
+
+<!-- Spinner -->
+<div class="as-spinner" ng-show="loading">
+    <div class="spinner-border" role="status"></div>
+</div>
+
+<!-- Empty state -->
+<div class="as-empty" ng-show="!loading && bookings.length === 0">
+    <i class="bi bi-calendar-x"></i>
+    <h5 style="color: var(--as-steel)">No bookings yet</h5>
+    <p>Browse garages and book your first service.</p>
+    <a href="#!/garages" class="btn btn-as-primary">Find a Garage</a>
+</div>
+
+<!-- Bookings table -->
+<div class="as-card" ng-show="!loading && bookings.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-list-ul me-2" style="color: var(--as-orange)"></i>All Bookings</span>
+        <span class="badge" style="background: rgba(249,115,22,0.2); color: var(--as-orange)">{{bookings.length}}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                
+                    <th>#ID</th>
+                    <th>Garage</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="b in bookings">
+                    <td><span style="color: var(--as-orange); font-weight: 600">#{{b.id}}</span></td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--as-white)">{{b.garageName || '-'}}</div>
+                        <small style="color: var(--as-steel)">{{b.scheduledDate}} {{b.scheduledTime}}</small>
+                    </td>
+                    <td style="color: var(--as-light)">{{b.serviceName || '-'}}</td>
+                    <td>
+                        <span class="status-badge" ng-class="statusClass(b.status)">
+                            {{b.status}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge" ng-class="b.paymentStatus === 'PAID' ? 'payment-paid' : 'payment-unpaid'">
+                            {{b.paymentStatus || 'UNPAID'}}
+                        </span>
+                    </td>
+                    <td style="color: var(--as-white); font-weight: 600">
+                        {{((b.finalAmount || b.estimatedAmount) ? "Rs " + (b.finalAmount || b.estimatedAmount) : "-")}}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-as-outline me-1" ng-click="viewDetail(b)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-as-danger"
+                                ng-show="b.status === 'PENDING'"
+                                ng-click="cancelBooking(b)">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop-dark" ng-show="showDetail" ng-click="closeDetail()"></div>
+
+<!-- Detail panel -->
+<div class="booking-detail-panel" ng-show="showDetail && selectedBooking">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span style="color: var(--as-white)">
+            <i class="bi bi-calendar-check me-2" style="color: var(--as-orange)"></i>
+            Booking #{{selectedBooking.id}}
+        </span>
+        <button class="btn-close btn-close-white" ng-click="closeDetail()"></button>
+    </div>
+    <div class="p-4">
+        <!-- Info grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Garage</div>
+                <div style="color: var(--as-white); font-weight: 600">{{selectedBooking.garageName || '-'}}</div>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Service</div>
+                <div style="color: var(--as-white); font-weight: 600">{{selectedBooking.serviceName || '-'}}</div>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Status</div>
+                <span class="status-badge" ng-class="statusClass(selectedBooking.status)">{{selectedBooking.status}}</span>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Payment</div>
+                <span class="status-badge" ng-class="selectedBooking.paymentStatus === 'PAID' ? 'payment-paid' : 'payment-unpaid'">
+                    {{selectedBooking.paymentStatus || 'UNPAID'}}
+                </span>
+            </div>
+            <div class="col-12" ng-show="selectedBooking.problemDescription">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px">Notes</div>
+                <div style="color: var(--as-light)">{{selectedBooking.problemDescription}}</div>
+            </div>
+        </div>
+
+        <!-- Bill breakdown -->
+        <div ng-show="selectedBooking.status === 'COMPLETED' || selectedBooking.finalAmount">
+            <hr>
+            <h6 style="color: var(--as-orange); font-family: var(--font-heading); letter-spacing: 0.5px">
+                <i class="bi bi-receipt me-1"></i> Bill Breakdown
+            </h6>
+            <table class="table as-table table-sm mb-3">
+                <tr>
+                    <td style="color: var(--as-steel)">Base Price (Estimated)</td>
+                    <td class="text-end" style="color: var(--as-white)">Rs {{selectedBooking.estimatedAmount | number:0}}</td>
+                </tr>
+                <tr>
+                    <td style="color: var(--as-steel)">Final Amount</td>
+                    <td class="text-end" style="color: var(--as-white)">Rs {{(selectedBooking.finalAmount || selectedBooking.estimatedAmount) | number:0}}</td>
+                </tr>
+                <tr ng-repeat="part in selectedBooking.parts">
+                    <td style="color: var(--as-steel)">{{part.partName}}</td>
+                    <td class="text-end" style="color: var(--as-white)">Rs {{part.totalCost | number:0}}</td>
+                </tr>
+                <tr style="border-top: 1px solid var(--as-orange)">
+                    <td style="color: var(--as-orange); font-weight: 700; font-family: var(--font-heading)">TOTAL</td>
+                    <td class="text-end" style="color: var(--as-orange); font-weight: 700; font-size: 1.1rem">Rs {{(selectedBooking.finalAmount || selectedBooking.estimatedAmount) | number:0}}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Payment form -->
+        <div ng-show="selectedBooking.paymentStatus !== 'PAID' && selectedBooking.status !== 'CANCELLED'">
+            <hr>
+            <h6 style="color: var(--as-orange); font-family: var(--font-heading)">
+                <i class="bi bi-credit-card me-1"></i> Pay Bill
+            </h6>
+            <div class="alert as-alert alert-danger" ng-show="payError">
+                <i class="bi bi-exclamation-triangle me-1"></i>{{payError}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cardholder Name</label>
+                <input type="text" class="form-control" ng-model="payForm.cardHolderName" placeholder="Name on card">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Card Number</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                    <input type="text" class="form-control"
+                           ng-model="payForm.cardNumber"
+                           placeholder="16-digit card number"
+                           maxlength="16">
+                </div>
+                <div class="mt-2 p-2" style="background: rgba(56,189,248,0.07); border-radius: 6px; border: 1px solid rgba(56,189,248,0.2)">
+                    <small style="color: var(--as-steel)">
+                        <strong style="color: var(--as-info)">Test Cards:</strong>
+                        4242 4242 4242 4242 (SUCCESS) &nbsp;|&nbsp; 4000 0000 0000 0002 (DECLINED) &nbsp;|&nbsp; 4000 0000 0000 9995 (INSUFFICIENT) &nbsp;|&nbsp; 4000 0000 0000 0069 (EXPIRED)
+                    </small>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label class="form-label">Expiry</label>
+                    <input type="text" class="form-control" ng-model="payForm.cardExpiry" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">CVV</label>
+                    <input type="text" class="form-control" ng-model="payForm.cardCvv" placeholder="CVV" maxlength="4">
+                </div>
+            </div>
+            <button class="btn btn-as-success w-100 py-2"
+                    ng-click="payBill(selectedBooking)"
+                    ng-disabled="payLoading || !payForm.cardNumber || payForm.cardNumber.length < 16">
+                <span ng-show="!payLoading"><i class="bi bi-check-circle me-1"></i> Pay Rs {{(selectedBooking.finalAmount || selectedBooking.estimatedAmount) | number:0}}</span>
+                <span ng-show="payLoading"><span class="spinner-border spinner-border-sm me-1"></span> Processing...</span>
+            </button>
+        </div>
+
+        <!-- Cancel button -->
+        <div class="mt-3" ng-show="selectedBooking.status === 'PENDING'">
+            <button class="btn btn-as-danger w-100" ng-click="cancelBooking(selectedBooking)">
+                <i class="bi bi-x-circle me-1"></i> Cancel Booking
+            </button>
+        </div>
+    </div>
+</div>
+
+
+

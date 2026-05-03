@@ -1,0 +1,112 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-calendar-check me-2" style="color: #a78bfa"></i>All Bookings</h2>
+    <p>Platform-wide booking activity</p>
+</div>
+
+<div class="as-spinner" ng-show="loading"><div class="spinner-border" role="status"></div></div>
+
+<div class="as-empty" ng-show="!loading && bookings.length === 0">
+    <i class="bi bi-calendar2-x"></i>
+    <h5 style="color: var(--as-steel)">No bookings yet</h5>
+</div>
+
+<div class="as-card" ng-show="!loading && bookings.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-list-ul me-2" style="color: #a78bfa"></i>All Bookings</span>
+        <span class="badge" style="background: rgba(167,139,250,0.2); color: #a78bfa">{{bookings.length}}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Customer</th>
+                    <th>Garage</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                <tr ng-repeat="b in bookings">
+                    <td><span style="color: var(--as-orange); font-weight: 600">#{{b.id}}</span></td>
+                    <td style="color: var(--as-light)">{{b.customerName || '-'}}</td>
+                    <td style="color: var(--as-light)">{{b.garageName || '-'}}</td>
+                    <td style="color: var(--as-steel); font-size: 0.85rem">{{b.serviceName || '-'}}</td>
+                    <td><span class="status-badge" ng-class="statusClass(b.status)">{{b.status}}</span></td>
+                    <td>
+                        <span class="status-badge" ng-class="b.paymentStatus === 'PAID' ? 'payment-paid' : 'payment-unpaid'">
+                            {{b.paymentStatus || 'UNPAID'}}
+                        </span>
+                    </td>
+                    <td style="color: var(--as-white)">{{(b.finalAmount || b.estimatedAmount) ? 'Rs ' + ((b.finalAmount || b.estimatedAmount) | number:0) : '-'}}</td>
+                    <td>
+                        <button class="btn btn-sm btn-as-outline" ng-click="viewDetail(b)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop-dark" ng-show="showDetail" ng-click="closeDetail()"></div>
+
+<!-- Detail panel (read-only for admin) -->
+<div class="booking-detail-panel" ng-show="showDetail && selectedBooking">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span style="color: var(--as-white)">
+            <i class="bi bi-calendar-check me-2" style="color: var(--as-orange)"></i>Booking #{{selectedBooking.id}}
+        </span>
+        <button class="btn-close btn-close-white" ng-click="closeDetail()"></button>
+    </div>
+    <div class="p-4">
+        <div class="row g-3">
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Customer</div>
+                <div style="color: var(--as-white); font-weight: 600">{{selectedBooking.customerName || '-'}}</div>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Garage</div>
+                <div style="color: var(--as-white); font-weight: 600">{{selectedBooking.garageName || '-'}}</div>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Service</div>
+                <div style="color: var(--as-light)">{{selectedBooking.serviceName || '-'}}</div>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Status</div>
+                <span class="status-badge" ng-class="statusClass(selectedBooking.status)">{{selectedBooking.status}}</span>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Payment Status</div>
+                <span class="status-badge" ng-class="selectedBooking.paymentStatus === 'PAID' ? 'payment-paid' : 'payment-unpaid'">
+                    {{selectedBooking.paymentStatus || 'UNPAID'}}
+                </span>
+            </div>
+            <div class="col-6">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Total Amount</div>
+                <div style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--as-orange)">
+                    {{(selectedBooking.finalAmount || selectedBooking.estimatedAmount) ? 'Rs ' + ((selectedBooking.finalAmount || selectedBooking.estimatedAmount) | number:0) : 'Not billed yet'}}
+                </div>
+            </div>
+            <div class="col-12" ng-show="selectedBooking.completionNotes">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Notes</div>
+                <div style="color: var(--as-light); font-style: italic">"{{selectedBooking.completionNotes}}"</div>
+            </div>
+            <div class="col-12" ng-show="selectedBooking.parts && selectedBooking.parts.length > 0">
+                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.5rem">Parts Used</div>
+                <div ng-repeat="part in selectedBooking.parts" class="d-flex justify-content-between py-1" style="border-bottom: 1px solid var(--as-card-border)">
+                    <span style="color: var(--as-light)">{{part.partName}}</span>
+                    <span style="color: var(--as-orange)">Rs {{part.totalCost | number:0}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

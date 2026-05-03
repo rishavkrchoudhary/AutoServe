@@ -1,0 +1,185 @@
+<div class="row justify-content-center mt-3">
+    <div class="col-md-7">
+        <div class="as-card">
+            <div class="as-card-header text-center">
+                <i class="bi bi-person-plus-fill me-2" style="color: var(--as-orange)"></i>
+                <span style="color: var(--as-white)">Create Your Account</span>
+            </div>
+            <div class="p-4">
+                <div class="alert as-alert alert-danger mb-3" ng-show="error">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{error}}
+                </div>
+
+             
+                <div class="mb-4">
+                    <label class="form-label">I am a...</label>
+                    <div class="d-flex gap-3">
+                        <div class="flex-fill p-3 text-center"
+                             ng-class="registerData.role === 'CUSTOMER' ? 'service-item selected' : 'service-item'"
+                             ng-click="registerData.role = 'CUSTOMER'" style="cursor:pointer">
+                            <i class="bi bi-car-front-fill d-block mb-1" style="font-size:1.6rem; color: var(--as-info)"></i>
+                            <strong style="color: var(--as-white)">Vehicle Owner</strong>
+                            <div style="font-size:0.78rem; color: var(--as-steel)">Book garage services</div>
+                        </div>
+                        <div class="flex-fill p-3 text-center"
+                             ng-class="registerData.role === 'SUPPLIER' ? 'service-item selected' : 'service-item'"
+                             ng-click="registerData.role = 'SUPPLIER'" style="cursor:pointer">
+                            <i class="bi bi-wrench-adjustable d-block mb-1" style="font-size:1.6rem; color: var(--as-success)"></i>
+                            <strong style="color: var(--as-white)">Mechanic / Garage</strong>
+                            <div style="font-size:0.78rem; color: var(--as-steel)">List your garage</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form name="registerForm" ng-submit="register()" novalidate>
+
+                    <!-- Common fields -->
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-at"></i></span>
+                            <input type="text" class="form-control"
+                                   ng-model="registerData.username"
+                                   placeholder="Choose a username (3–50 chars)"
+                                   required minlength="3" maxlength="50">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" ng-model="registerData.firstName" placeholder="First name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" ng-model="registerData.lastName" placeholder="Last name">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mobile Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-phone-fill"></i></span>
+                            <input type="tel" class="form-control"
+                                   ng-model="registerData.mobileNumber"
+                                   placeholder="10-digit mobile number"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" class="form-control"
+                                       ng-model="registerData.password"
+                                       placeholder="Min 6 characters"
+                                       required minlength="6">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" class="form-control"
+                                       ng-model="registerData.confirmPassword"
+                                       placeholder="Re-enter password"
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CUSTOMER-specific -->
+                    <div ng-show="registerData.role === 'CUSTOMER'">
+                        <hr>
+                        <p class="mb-3" style="color: var(--as-orange); font-family: var(--font-heading); font-size: 1rem; letter-spacing: 0.5px">
+                            <i class="bi bi-car-front me-2"></i>Vehicle Details
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Vehicle Number</label>
+                                <input type="text" class="form-control"
+                                       ng-model="registerData.vehicleNumber"
+                                       placeholder="e.g. MH12AB1234">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fuel Type</label>
+                                <select class="form-select" ng-model="registerData.fuelType">
+                                    <option value="">Select fuel type</option>
+                                    <option value="PETROL">Petrol</option>
+                                    <option value="DIESEL">Diesel</option>
+                                    <option value="ELECTRIC">Electric</option>
+                                    <option value="CNG">CNG</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Make</label>
+                                <input type="text" class="form-control" ng-model="registerData.vehicleMake" placeholder="e.g. Maruti">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Model</label>
+                                <input type="text" class="form-control" ng-model="registerData.vehicleModel" placeholder="e.g. Swift">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Year</label>
+                                <input type="number" class="form-control" ng-model="registerData.vehicleYear" placeholder="e.g. 2021" min="1990" max="2026">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUPPLIER-specific -->
+                    <div ng-show="registerData.role === 'SUPPLIER'">
+                        <hr>
+                        <p class="mb-3" style="color: var(--as-orange); font-family: var(--font-heading); font-size: 1rem; letter-spacing: 0.5px">
+                            <i class="bi bi-building-gear me-2"></i>Garage Details
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label">Garage Name</label>
+                            <input type="text" class="form-control" ng-model="registerData.garageName" placeholder="Your garage name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Location / Address</label>
+                            <input type="text" class="form-control" ng-model="registerData.garageLocation" placeholder="City, Area">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Garage Phone</label>
+                                <input type="tel" class="form-control" ng-model="registerData.garagePhone" placeholder="Contact number">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Specialization</label>
+                                <select class="form-select" ng-model="registerData.garageSpecialization">
+                                    <option value="">Select specialization</option>
+                                    <option value="GENERAL">General</option>
+                                    <option value="ELECTRICAL">Electrical</option>
+                                    <option value="BODY_WORK">Body Work</option>
+                                    <option value="TYRE">Tyre</option>
+                                    <option value="AC_SERVICE">AC Service</option>
+                                    <option value="OIL_CHANGE">Oil Change</option>
+                                    <option value="TRANSMISSION">Transmission</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-as-primary w-100 py-2 mt-2"
+                            ng-disabled="loading || registerForm.$invalid">
+                        <span ng-show="!loading"><i class="bi bi-person-check me-1"></i> Create Account</span>
+                        <span ng-show="loading">
+                            <span class="spinner-border spinner-border-sm me-1"></span> Creating...
+                        </span>
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center mb-0" style="color: var(--as-steel)">
+                    Already have an account?
+                    <a href="#!/login" style="color: var(--as-orange); font-weight: 600">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

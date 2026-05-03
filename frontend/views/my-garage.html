@@ -1,0 +1,148 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-building-gear me-2" style="color: var(--as-orange)"></i>My Garage</h2>
+    <p>Manage your garage profile and service offerings</p>
+</div>
+
+<!-- Spinner -->
+<div class="as-spinner" ng-show="loading">
+    <div class="spinner-border" role="status"></div>
+</div>
+
+<div ng-show="!loading && myGarage">
+    <div class="row g-4">
+        <!-- Garage profile -->
+        <div class="col-lg-5">
+            <div class="as-card mb-4">
+                <div class="garage-icon-banner">
+                    <i class="bi bi-building-gear" style="font-size: 3.5rem"></i>
+                    <span class="position-absolute top-0 end-0 m-2">
+                        <span class="status-badge" ng-class="myGarage.active ? 'status-completed' : 'status-pending'">
+                            {{myGarage.active ? 'Active' : 'Inactive'}}
+                        </span>
+                    </span>
+                </div>
+                
+                <div class="p-4">
+                    <h3 class="garage-text-strong" style="font-family: var(--font-heading); font-size: 2rem; line-height: 1.1">
+                        {{myGarage.garageName}}
+                    </h3>
+                    <div class="mb-2 garage-text-readable" style="font-size: 1.05rem">
+                        <i class="bi bi-geo-alt-fill me-2" style="color: var(--as-orange)"></i>{{myGarage.garageAddress || '-'}}
+                    </div>
+                    <div class="mb-2 garage-text-readable">
+                        <i class="bi bi-person-badge-fill me-2" style="color: var(--as-orange)"></i>{{myGarage.mechanicName || '-'}}
+                    </div>
+                    <div class="mb-3">
+                        <span class="garage-spec-badge">{{(myGarage.specializations || 'GENERAL')}}</span>
+                    </div>
+
+                    <div class="p-3" style="background: rgba(249,115,22,0.07); border-radius: 8px; border: 1px solid rgba(249,115,22,0.2)">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--as-white)">
+                                    {{myGarage.services ? myGarage.services.length : 0}}
+                                </div>
+                                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Services</div>
+                            </div>
+                            <div class="col-6">
+                                <div style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--as-white)">
+                                    {{myGarage.active ? 'Yes' : 'No'}}
+                                </div>
+                                <div style="color: var(--as-steel); font-size: 0.78rem; text-transform: uppercase">Active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add service form -->
+            <div class="as-card">
+                <div class="as-card-header">
+                    <i class="bi bi-plus-circle me-2" style="color: var(--as-orange)"></i>Add New Service
+                </div>
+                <div class="p-4">
+                    <div class="alert as-alert alert-danger" ng-show="addServiceError">
+                        <i class="bi bi-exclamation-triangle me-1"></i>{{addServiceError}}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Service Name</label>
+                        <input type="text" class="form-control" ng-model="newService.serviceName" placeholder="e.g. Full Car Service">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" ng-model="newService.description" rows="2" placeholder="Brief description..."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Price (Rs)</label>
+                            <input type="number" class="form-control" ng-model="newService.basePrice" placeholder="e.g. 1500" min="0">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Duration (hours)</label>
+                            <input type="number" class="form-control" ng-model="newService.estimatedDurationHours" placeholder="e.g. 2" min="1">
+                        </div>
+                    </div>
+                    <button class="btn btn-as-primary w-100"
+                            ng-click="addService()"
+                            ng-disabled="!newService.serviceName || !newService.basePrice">
+                        <i class="bi bi-plus-lg me-1"></i> Add Service
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services list -->
+        <div class="col-lg-7">
+            <div class="as-card">
+                <div class="as-card-header d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-list-check me-2" style="color: var(--as-orange)"></i>Service Offerings</span>
+                    <span class="badge" style="background: rgba(249,115,22,0.2); color: var(--as-orange)">
+                        {{myGarage.services ? myGarage.services.length : 0}}
+                    </span>
+                </div>
+                <div class="p-3">
+                    <div class="as-empty" ng-show="!myGarage.services || myGarage.services.length === 0">
+                        <i class="bi bi-tools" style="font-size: 2.5rem; color: var(--as-dark-3)"></i>
+                        <p style="color: var(--as-steel)">No services yet. Add your first service.</p>
+                    </div>
+
+                    <div ng-repeat="svc in myGarage.services">
+                        <div class="service-item" style="cursor: default">
+                            <div style="flex: 1">
+                                <div style="font-weight: 600; color: var(--as-white)">{{svc.serviceName}}</div>
+                                <div style="font-size: 0.82rem; color: var(--as-steel)">
+                                    {{svc.description}} &nbsp;
+                                    <i class="bi bi-clock me-1"></i>{{svc.estimatedDurationHours}}h
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="service-price-clear">Rs {{svc.basePrice | number:0}}</span>
+                                <button class="btn btn-sm btn-as-danger" ng-click="removeService(svc)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick link to incoming bookings -->
+            <div class="as-card mt-4 p-4 text-center">
+                <i class="bi bi-calendar-check d-block mb-2" style="font-size: 2.5rem; color: var(--as-orange)"></i>
+                <h6 style="color: var(--as-white)">Manage Incoming Jobs</h6>
+                <p style="color: var(--as-steel); font-size: 0.9rem">View and update booking statuses, add parts, and generate bills.</p>
+                <a href="#!/bookings/incoming" class="btn btn-as-primary">
+                    <i class="bi bi-arrow-right-circle me-1"></i> View Incoming Bookings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- No garage found -->
+<div class="as-empty" ng-show="!loading && !myGarage">
+    <i class="bi bi-building-x"></i>
+    <h5 style="color: var(--as-steel)">No garage profile found</h5>
+    <p>Your garage profile is set up automatically when you register as a mechanic.</p>
+</div>
+

@@ -1,0 +1,63 @@
+<div class="row justify-content-center mt-3">
+    <div class="col-md-5">
+        <div class="as-card">
+            <div class="as-card-header text-center">
+                <i class="bi bi-wrench-adjustable-circle-fill me-2" style="color: var(--as-orange)"></i>
+                <span style="color: var(--as-white)">Sign In to AutoServe</span>
+            </div>
+            <div class="p-4">
+                <div class="alert as-alert alert-danger mb-3" ng-show="error">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{error}}
+                </div>
+
+                <form name="loginForm" ng-submit="login()" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" class="form-control"
+                                   ng-model="loginData.username"
+                                   placeholder="Enter your username"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control"
+                                   ng-model="loginData.password"
+                                   placeholder="Enter your password"
+                                   required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-as-primary w-100 py-2"
+                            ng-disabled="loading || loginForm.$invalid">
+                        <span ng-show="!loading"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In</span>
+                        <span ng-show="loading">
+                            <span class="spinner-border spinner-border-sm me-1"></span> Signing in...
+                        </span>
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center mb-0" style="color: var(--as-steel)">
+                    Don't have an account?
+                    <a href="#!/register" style="color: var(--as-orange); font-weight: 600">Register here</a>
+                </p>
+
+              
+                <div class="mt-3 p-3" style="background: rgba(249,115,22,0.07); border-radius: 8px; border: 1px solid rgba(249,115,22,0.2)">
+                    <p class="mb-1" style="color: var(--as-steel); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Demo Accounts</p>
+                    <small style="color: var(--as-steel)">
+                        <i class="bi bi-shield-lock me-1" style="color: #7c3aed"></i> admin / admin123 &nbsp;|&nbsp;
+                        <i class="bi bi-person me-1" style="color: var(--as-info)"></i> customer / pass123 &nbsp;|&nbsp;
+                        <i class="bi bi-wrench me-1" style="color: var(--as-success)"></i> mechanic / pass123
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

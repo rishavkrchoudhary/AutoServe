@@ -1,0 +1,86 @@
+﻿<div class="as-page-header">
+    <h2><i class="bi bi-credit-card me-2" style="color: var(--as-orange)"></i>My Payments</h2>
+    <p>Clear history of all your booking payments</p>
+</div>
+
+<div class="as-spinner" ng-show="loading">
+    <div class="spinner-border" role="status"></div>
+</div>
+
+<div class="row g-3 mb-4" ng-show="!loading && payments.length > 0">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-orange)"><i class="bi bi-credit-card"></i></div>
+            <div class="stat-number">{{summary.totalTransactions}}</div>
+            <div class="stat-label">Total Transactions</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-success)"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-number">Rs {{summary.totalPaid | number:0}}</div>
+            <div class="stat-label">Total Paid</div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-info)"><i class="bi bi-receipt"></i></div>
+            <div class="stat-number">{{summary.successfulPayments}}</div>
+            <div class="stat-label">Successful</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: var(--as-danger)"><i class="bi bi-exclamation-circle"></i></div>
+            <div class="stat-number">{{summary.failedPayments}}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+</div>
+
+<div class="as-empty" ng-show="!loading && payments.length === 0">
+    <i class="bi bi-credit-card-2-back"></i>
+    <h5 style="color: var(--as-steel)">No payments yet</h5>
+    <p>Payment history will appear here after you pay for bookings.</p>
+    <a href="#!/bookings/my" class="btn btn-as-primary">View My Bookings</a>
+</div>
+
+<div class="as-card" ng-show="!loading && payments.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-list-ul me-2" style="color: var(--as-orange)"></i>Payment History</span>
+        <span style="color: var(--as-steel); font-size: 0.85rem">Latest first</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                    <th>Payment</th>
+                    <th>Booking</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Card</th>
+                    <th>Transaction ID</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="p in payments">
+                    <td><span style="color: var(--as-orange); font-weight: 600">#{{p.id}}</span></td>
+                    <td><a href="#!/bookings/my" style="color: var(--as-info)">#{{p.bookingId}}</a></td>
+                    <td style="color: var(--as-white); font-weight: 600">Rs {{p.amount | number:0}}</td>
+                    <td>
+                        <span class="status-badge" ng-class="paymentStatusClass(p.status)">
+                            {{paymentStatusText(p.status)}}
+                        </span>
+                    </td>
+                    <td style="color: var(--as-steel); font-size: 0.85rem">{{cardText(p)}}</td>
+                    <td style="color: var(--as-steel); font-size: 0.85rem">{{p.transactionId || '-'}}</td>
+                    <td style="color: var(--as-steel); font-size: 0.85rem">
+                        {{p.paidAt ? (p.paidAt | date:'dd MMM yyyy, hh:mm a') : '-'}}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

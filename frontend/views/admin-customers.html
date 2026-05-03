@@ -1,0 +1,50 @@
+<div class="as-page-header">
+    <h2><i class="bi bi-people-fill me-2" style="color: var(--as-info)"></i>Customers</h2>
+    <p>All registered vehicle owners</p>
+</div>
+
+<div class="as-spinner" ng-show="loading"><div class="spinner-border" role="status"></div></div>
+
+<div class="as-empty" ng-show="!loading && customers.length === 0">
+    <i class="bi bi-person-x"></i>
+    <h5 style="color: var(--as-steel)">No customers found</h5>
+</div>
+
+<div class="as-card" ng-show="!loading && customers.length > 0">
+    <div class="as-card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-person-lines-fill me-2" style="color: var(--as-info)"></i>Registered Customers</span>
+        <span class="badge" style="background: rgba(56,189,248,0.2); color: var(--as-info)">{{customers.length}}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table as-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Vehicle</th>
+                    <th>Fuel</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                <tr ng-repeat="c in customers">
+                    <td style="color: var(--as-steel)">#{{c.id}}</td>
+                    <td style="font-weight: 600; color: var(--as-white)">{{c.username}}</td>
+                    <td style="color: var(--as-light)">{{c.firstName || ''}} {{c.lastName || ''}}</td>
+                    <td style="color: var(--as-steel)">{{c.mobileNumber || '—'}}</td>
+                    <td>
+                        <span style="color: var(--as-orange)">{{c.vehicleMake || '—'}} {{c.vehicleModel || ''}}</span>
+                        <small style="color: var(--as-steel); display: block">{{c.vehicleNumber || ''}}</small>
+                    </td>
+                    <td>
+                        <span class="garage-spec-badge" ng-show="c.fuelType">{{c.fuelType}}</span>
+                    </td>
+                    <td style="color: var(--as-steel)">{{c.vehicleYear || '—'}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
